@@ -1,0 +1,10 @@
+name = "GraphBurning"
+defaultTargets = ["Statements", "Proofs"]
+
+[[lean_lib]]
+name = "Statements"
+globs = ["Statements.+"]
+
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs.+"]

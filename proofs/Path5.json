@@ -1,0 +1,6 @@
+{
+  "format": "burnkit-cover-v1",
+  "tree": {"order": 5, "edges": [[0,1], [1,2], [2,3], [3,4]]},
+  "radii": [2,1,0],
+  "centres": [0,3,4]
+}
