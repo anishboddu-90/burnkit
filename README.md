@@ -24,7 +24,9 @@ Changing the floor to a ceiling gives 32,508 passes on the same family. That cal
 
 ## Run a calculation
 
-From a source checkout with Python 3.10 or later, install with `python -m pip install .`. The release ZIP also includes a wheel for offline installation.
+With Python 3.10 or later, install BurnKit from [PyPI](https://pypi.org/project/burnkit/) with `python -m pip install burnkit`. For NetworkX support, use `python -m pip install "burnkit[networkx]"`.
+
+From a source checkout, run `python -m pip install .`. The release ZIP includes a wheel for offline installation.
 
 ```python
 from burnkit import Tree, b, burning_sequence, coverable
