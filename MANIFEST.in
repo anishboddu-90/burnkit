@@ -1,0 +1,2 @@
+include PYTHON.md NETWORKX.md LICENSE CITATION.cff
+exclude tests/test_atlas.py

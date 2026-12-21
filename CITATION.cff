@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use the solver or atlas in your research, cite the version you ran and report the tree orders and filters."
+title: "BurnKit: Graph burning on trees"
+authors:
+  - name: "BurnKit contributors"
+version: "1.1.0"
+type: software
+license: MIT
+keywords:
+  - graph burning
+  - unlabelled trees
+  - graph algorithms
