@@ -39,6 +39,10 @@ SOFTWARE.
 </svg>BurnKit</a>
   <nav aria-label="BurnKit">
     <a href="#simulator">Simulator</a>
+    <a href="#move9" aria-label="Play Move 9"><svg width="19" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M3 17 13 7" stroke="#ffda78" stroke-width="3" stroke-linecap="round"/>
+      <path d="M11 9C8 6 13 5 13 1c3 1 3 4 3 4l2-2c2 7-4 10-7 6Z" fill="#91e4f0"/>
+    </svg><span class="play-label">Play&nbsp;</span>Move 9</a>
     <a href="#atlas">Tree atlas</a>
     <a href="#test">Test a bound</a>
     <a href="#proofs">Proofs</a>
@@ -116,6 +120,7 @@ SOFTWARE.
     </div>
   </div>
   <div class="notes">
+    <p class="puzzle-note"><a href="#move9">Play Move 9</a> &nbsp; Can you light ten dots with three matches?</p>
     <details class="below"><summary>Why is this sequence optimal?</summary><div id="explain"></div></details>
     <details id="rules"><summary>How does graph burning work?</summary>
       <div class="reading">
@@ -125,6 +130,11 @@ SOFTWARE.
       </div>
     </details>
   </div>
+</section>
+<section id="move9" aria-labelledby="moveTitle" hidden>
+  <h1 class="sr-only" id="moveTitle">Move 9</h1>
+  <template id="move9Page">/*MOVE9*/</template>
+  <iframe id="move9Frame" title="Move 9. Light ten dots in three turns." referrerpolicy="no-referrer"></iframe>
 </section>
 <section class="wrap" id="atlas" hidden>
 <div class="heading"><div><h1>Tree atlas</h1><p>Select any of the 32,508 unlabelled trees on up to 16 vertices to replay an optimal sequence.</p></div><button id="csv" data-i="download">Export CSV</button></div>

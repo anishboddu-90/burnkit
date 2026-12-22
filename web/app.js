@@ -309,7 +309,7 @@ function render(){
   const units=(n,noun="round")=>n+" "+noun+(n===1?"":"s");
   const reason=plan.length===1?"A single ignition covers the only vertex.":
     lower===plan.length?`The longest path has ${g.diam+1} vertices. In ${units(lower-1)}, fire can reach at most ${(lower-1)**2} of them.`:
-    `A longest path needs ${units(lower)}. An exact search rules out every ${plan.length-1}-round cover of the whole tree.`;
+    `A longest path needs ${units(lower)}. The solver ruled out every placement of ${plan.length-1} fires on the whole tree.`;
   const explain=manual?(complete?(t===plan.length?"You matched the minimum.":"This sequence takes "+units(t-plan.length)+" more than the minimum."):"Try to burn the whole tree in "+units(plan.length)+"."):reason;
   $("summary").innerHTML=`<h2 aria-label="Burning number ${plan.length}">Burning number <span>b(T) = ${plan.length}</span></h2><p>${explain}</p>`;
   document.querySelector(".below summary").textContent=manual?"What is the optimal sequence?":"Why is this sequence optimal?";
@@ -318,7 +318,7 @@ function render(){
     return `<tr><td>${i+1}</td><td>${v}</td><td>${r}</td><td>{${hits.join(", ")}}</td></tr>`;
   }).join("");
   $("explain").innerHTML=`<div><h3>Lower bound</h3><p>A longest path has ${g.diam+1} ${g.n===1?"vertex":"vertices"}. On this path, a ball of radius <i>r</i> covers at most 2<i>r</i> + 1 vertices. In <i>k</i> rounds the sum of these bounds is <i>k</i>². Thus <i>b</i>(<i>T</i>) ≥ ⌈√${g.diam+1}⌉ = ${lower}.</p>
-  ${lower===plan.length?"":`<p>The path bound alone leaves a gap. An exact search rules out a cover with radii ${Array.from({length:plan.length-1},(_,i)=>plan.length-i-2).join(", ")}. Any shorter cover would extend to one with these radii.</p>`}</div>
+  ${lower===plan.length?"":`<p>The longest path alone cannot rule out ${plan.length-1} rounds. The solver searched for a cover of the entire tree and found none with radii ${Array.from({length:plan.length-1},(_,i)=>plan.length-i-2).join(", ")}. Any shorter cover would extend to one with these radii.</p>`}</div>
   <div><h3>Upper bound</h3><p>Ignite ${plan.join(", ")} in that order. The ball for round <i>i</i> has radius ${plan.length} − <i>i</i>. The union of the sets below contains every vertex.</p></div>
   <div class="balltable"><table><thead><tr><th>Round</th><th>Centre</th><th>Radius</th><th>Vertices in the final ball</th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="small ballnote">The table gives one optimal cover. Balls can overlap, so their sizes need not equal the counts of newly burned vertices. Exporting a cover gives a witness for the upper bound.</p>`;
@@ -437,8 +437,15 @@ function table(){
   $("earlier").disabled=page===0;$("later").disabled=(page+1)*10>=matches.length;$("csv").disabled=!matches.length;
 }
 $("rows").onclick=e=>{const r=e.target.closest("tr[data-id]");if(r)showEntry(+r.dataset.id)};
-$("filters").onchange=filter;
-$("resetfilters").onclick=()=>{filters.forEach(([k])=>$("f-"+k).value="");filter()};
+function setAtlas(values){
+  for(const [key] of filters)$("f-"+key).value=values[key]??"";
+  filter();
+}
+function leaveAtlasExample(){
+  if(location.hash==="#atlas/11-spiders")location.hash="atlas";
+}
+$("filters").onchange=()=>{leaveAtlasExample();filter()};
+$("resetfilters").onclick=()=>{leaveAtlasExample();setAtlas({})};
 $("earlier").onclick=()=>{page--;table()};$("later").onclick=()=>{page++;table()};
 function csv(rows,name,targets){
   const header="id,n,b,leaves,branches,diameter,family,sources,edges"+(targets?",bound,passed":"");
@@ -540,26 +547,30 @@ function spiderExample(){
     return {...r,arms};
   }).sort((a,b)=>a.arms[0]-b.arms[0]||a.arms[1]-b.arms[1]);
   $("lesson").innerHTML=`<h2>When equal arms cost a round</h2>
-    <p>A spider with three arms and ten vertices has nine edges to divide among its arms. There are seven ways to do that, up to reordering. Move one edge from the longest arm of (2, 3, 4) to the shortest. The diameter drops from seven to six, yet the burning number rises.</p>
+    <p><a href="#move9">Play Move 9</a> to try both trees. The atlas labels its vertices differently.</p>
+    <p>Move the tip of the four-edge arm to the end of the two-edge arm. The longest path shrinks from seven edges to six. Why does the more compact tree need an extra round?</p>
     <div id="spiderPair">${[[110,2,3,4],[172,3,3,3]].map(([id,a,b,c])=>{
       const item=entries[id-1];
-      const spokes=[[0,-1,a],[-.866,.5,b],[.866,.5,c]];
+      const spokes=[[-.866,-.5,a],[.866,-.5,b],[0,1,c]];
       return `<button data-tree="${id}" aria-label="Replay arms ${a}, ${b}, ${c}">
         <svg viewBox="0 0 240 175" aria-hidden="true">${spokes.map(([u,v,n])=>{
-          const x=i=>120+30*u*i,y=i=>103+30*v*i;
-          return `<path d="M120 103 L${x(n)} ${y(n)}" stroke="#637991" stroke-width="2"/>`+
+          const x=i=>120+27*u*i,y=i=>53+27*v*i;
+          return `<path d="M120 53 L${x(n)} ${y(n)}" stroke="#637991" stroke-width="2"/>`+
             Array.from({length:n},(_,i)=>`<circle cx="${x(i+1)}" cy="${y(i+1)}" r="7" stroke="#203954" fill="${i+1===n?'#95e4d9':'white'}" stroke-width="2"/>`).join("");
-        }).join("")}<circle cx="120" cy="103" r="8" fill="#105cca"/></svg>
+        }).join("")}<circle cx="120" cy="53" r="8" fill="#105cca"/></svg>
         <b>(${a}, ${b}, ${c}) · ${item.b} rounds</b><span>Replay #${id} →</span></button>`;
     }).join("")}</div>
+    <h3>Three rounds work on (2, 3, 4)</h3>
+    <p>Light the hub. In round two, light the third vertex out along the longest arm. In round three, light the tip of the middle-length arm. The hub covers the first two vertices of each arm. The other two fires finish the longer arms. In atlas #110 the picks are 1, 8 and 4. Two rounds reach at most four of the eight vertices on the longest path.</p>
     <h3>Why three rounds fail on (3, 3, 3)</h3>
     <p>Three rounds give balls of radii 2, 1 and 0. Any two leaves are six edges apart, so no ball can cover two leaves. Each ball must therefore cover a different leaf.</p>
     <p>The radius-zero ball covers just its leaf. Who covers the vertex next to that leaf? It lies five edges from each of the other leaves. Even the largest ball has diameter at most four, so neither remaining ball can reach it while covering its own leaf.</p>
-    <p>Four rounds suffice. Start at the hub and the first fire reaches every leaf by round four. On (2, 3, 4), the sequence 1, 8, 4 in the atlas labelling finishes in three. Its longest path has eight vertices, so two rounds cannot suffice.</p>
-    <details><summary>Compare all seven spiders</summary>
+    <p>Four rounds suffice. Start at the hub and pick any unburned vertex in each later round. By round four, the first fire reaches every leaf.</p>
+    <p>What if you add one edge to an arm of (2, 3, 4)? <a href="#atlas/11-spiders">Compare the eight three-arm trees on eleven vertices.</a></p>
+    <details><summary>Compare all seven three-arm trees on ten vertices</summary>
     <div class="scroll"><table><thead><tr><th>Arms</th><th>Diameter</th><th>b(T)</th><th>Replay</th></tr></thead>
     <tbody>${cases.map(r=>`<tr><td>${r.arms.join(", ")}</td><td>${r.d}</td><td>${r.b}</td><td><button data-tree="${r.id}">#${r.id}</button></td></tr>`).join("")}</tbody></table></div></details>
-    <p class="small">Arm lengths count edges. For the wider problem, see Tan and Teh on path forests and spiders in Methods, credits and references.</p>`;
+    <p class="small">Arm lengths count edges. See <a href="https://arxiv.org/pdf/1910.04399#page=8" target="_blank" rel="noopener noreferrer">Tan and Teh, Lemma 2.8 and Theorem 2.9</a> with <i>n</i> = <i>m</i> = 3.</p>`;
   $("lesson").querySelectorAll("[data-tree]").forEach(button=>button.onclick=()=>showEntry(+button.dataset.tree));
 }
 const lessons={
@@ -593,11 +604,32 @@ function lesson(key){
     $("demo").append(btn);
   }
 }
-document.querySelectorAll("[data-proof]").forEach(b=>b.onclick=()=>lesson(b.dataset.proof));
+document.querySelectorAll("[data-proof]").forEach(b=>b.onclick=()=>{
+  if(location.hash==="#proofs/spiders" && b.dataset.proof!=="spiders")location.hash="proofs";
+  lesson(b.dataset.proof);
+});
+function openMove9(){
+  const frame=$("move9Frame");
+  // Keep the same frame on later visits so a trip to the atlas preserves the game.
+  if(!frame.hasAttribute("srcdoc")){
+    frame.onload=()=>{ if(!$("move9").hidden)frame.focus({preventScroll:true}) };
+    frame.srcdoc=$("move9Page").content.textContent;
+  }else frame.focus({preventScroll:true});
+}
 function route(){
-  stop();const page=location.hash.slice(1),key=["atlas","test","proofs"].includes(page)?page:"simulator";
+  stop();
+  const page=location.hash.slice(1);
+  let key=["move9","atlas","test","proofs"].includes(page)?page:"simulator";
+  if(page==="proofs/spiders"){
+    key="proofs";
+    lesson("spiders");
+  }else if(page==="atlas/11-spiders"){
+    key="atlas";
+    setAtlas({n:"11",family:"spider",leaves:"3"});
+  }
   document.querySelectorAll("main > section").forEach(s=>s.hidden=s.id!==key);
   document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(key==="move9")openMove9();
   document.title=document.querySelector("#"+key+" h1").textContent+" | BurnKit";
   window.scrollTo(0,0);
 }
@@ -620,8 +652,9 @@ $("about").onclick=()=>modal("Methods, credits and references",`
 <h3>Burning number</h3>
 <p>The least number of rounds needed to burn every vertex of a graph <i>G</i> is its burning number <i>b</i>(<i>G</i>). The simulator accepts finite, nonempty, unweighted trees.</p>
 <h3>Exact computation</h3>
-<p>For an edited tree, the browser tries increasing time limits. At each limit it searches for a cover by balls of decreasing radius. If a ball covers no more of the remaining set than another ball of the same radius, it can be discarded. A stored failed state prevents repeating that search.</p>
-<p>For the atlas, a second algorithm explores sets of burned vertices in order of increasing time. This checks the minimum independently of the cover search. The archive includes both algorithms, the SQLite data and instructions for repeating the checks.</p>
+<p>The solver tries deadlines in increasing order. For <i>k</i> rounds it must cover the tree with balls of radii <i>k</i> − 1 down to 0. At each radius it compares the sets of uncovered vertices each ball would reach. It keeps one copy of each distinct set and skips any set contained in a larger candidate set. Two different sets of the same size can both matter.</p>
+<p>After exhausting all choices at one step, the solver records the uncovered vertices and the remaining radii. It skips that same subproblem if it comes up again. The first feasible deadline gives the burning number.</p>
+<p>A second algorithm checks the atlas by tracking which sets of vertices can burn in each round. The archive includes both algorithms, the SQLite data and instructions for repeating the checks.</p>
 <h3>References</h3>
 <p>A. Bonato, J. Janssen and E. Roshanbin, <cite>How to burn a graph</cite>. <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1507.06524">arXiv:1507.06524</a></p>
 <p>T. S. Tan and W. C. Teh, <cite>Graph Burning: Tight Bounds on the Burning Numbers of Path Forests and Spiders</cite>. <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1910.04399">arXiv:1910.04399</a></p>

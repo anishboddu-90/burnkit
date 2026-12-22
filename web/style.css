@@ -68,6 +68,18 @@ code,pre {font:13px/1.6 var(--mono); white-space:pre-wrap; overflow-wrap:anywher
 pre {background:var(--light); padding:16px; border-radius:var(--radius)}
 .mast,.brand,nav,.resources,.treebar,.tree-name,.tools,.bar,.heading,.key,
 .key span,.view-tools,.transport,.switch,.tally,footer,#failureNav {display:flex; align-items:center}
+/* The game keeps its own type and controls inside the frame. */
+.puzzle-note {font-size:14px; padding:13px 0; border-bottom:var(--rule)}
+.puzzle-note a {font-weight:600; color:var(--deep)}
+.mast a[href="#move9"] svg {margin-right:5px}
+body:has(#move9:not([hidden])) {
+  display:flex; flex-direction:column; height:100vh; height:100dvh;
+}
+body:has(#move9:not([hidden])) .mast {flex:none}
+body:has(#move9:not([hidden])) main {display:flex; flex:1 0 568px}
+body:has(#move9:not([hidden])) > footer {display:none}
+#move9 {display:flex; width:100%; min-height:568px}
+#move9Frame {display:block; border:0; flex:1; width:100%; min-height:568px}
 /* Shared toolbars */
 .mast {
   background:var(--ink); color:white; padding:0 var(--gutter); gap:clamp(16px,3.5vw,64px);
@@ -385,13 +397,16 @@ footer #about:hover {background:transparent; text-decoration:underline}
   .chooser {min-width:150px}
   #size {font-size:13px}
 }
-@media (max-width:640px) {
-  :root {--gutter:14px}
+@media (max-width:825px) {
   .mast {display:grid; grid-template-columns:1fr auto; gap:0}
   .mast .resources {grid-column:2; grid-row:1; gap:22px; font-size:13px}
   .mast nav {grid-column:1/-1; justify-content:space-between; margin-inline:calc(-1 * var(--gutter))}
   .mast nav a {flex:auto; justify-content:center; min-height:40px; padding:0 5px; font-size:clamp(12px,3.55vw,14px)}
   .brand {min-height:43px}
+}
+@media (max-width:640px) {
+  :root {--gutter:14px}
+  .mast .play-label {display:none}
   .treebar {padding-block:7px; gap:8px}
   .field-name {display:none}
   .tree-name {display:block; min-width:0}
@@ -431,6 +446,8 @@ footer #about:hover {background:transparent; text-decoration:underline}
   td,th {padding-inline:8px}
 }
 @media (max-width:470px) {
+  .mast nav a {padding-inline:3px}
+  .mast a[href="#move9"] svg {width:15px; margin-right:2px}
   .treebar .tools button:not(#help) svg,#auto span {display:none}
   .treebar .tools button:not(#help) {padding-inline:8px}
   .view-tools .icon {width:38px}
@@ -441,6 +458,8 @@ footer #about:hover {background:transparent; text-decoration:underline}
   #rows .tree-id {margin-right:6px; font-size:12px}
 }
 @media (max-width:374px) {
+  .mast a[href="#move9"] svg {display:none}
+  .mast nav a {font-size:12px; padding-inline:2px}
   :root {--gutter:9px}
   .treebar .tools {gap:4px}
   .treebar .tools button:not(#help) {padding-inline:5px; font-size:12px}
