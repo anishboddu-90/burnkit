@@ -4,6 +4,9 @@ title: "BurnKit: Graph burning on trees"
 authors:
   - name: "BurnKit contributors"
 version: "1.1.0"
+date-released: 2026-12-21
+doi: "10.5281/zenodo.25508710"
+repository-code: "https://github.com/anishboddu-90/burnkit"
 type: software
 license: MIT
 keywords:
