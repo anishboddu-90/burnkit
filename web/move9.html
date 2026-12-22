@@ -305,7 +305,7 @@ function draw(effect=''){
    rule=n===4?'Undo a turn or start again.':left===1?'Can you reach '+dark[0]+' with a different three?':'Try another start or play a fourth turn.'
   }
  }
- $('neighbor').textContent='If you pick '+tip+' last, '+msg+' The earlier fires each have to reach a different tip, and neither can reach two dots more than four edges apart.'
+ $('neighbor').textContent='Suppose you pick '+tip+' last. '+msg+' Each earlier fire must reach a different tip. Neither can reach two dots more than four edges apart.'
  $('prompt').textContent=heading;$('rules').textContent=showHint?hint:rule;$('feedback').textContent=msg
  onAction=null
  if(!study&&!busy&&n>=3){
