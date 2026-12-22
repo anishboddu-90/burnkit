@@ -307,8 +307,9 @@ td:last-child,th:last-child {text-align:right}
 .formula {padding:22px 0; border-block:var(--rule); margin:24px 0}
 .formula sub,.formula sup {font-size:.65em}
 #spiderPair {display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:24px 0; border-block:var(--rule); padding-block:8px}
-#spiderPair button {min-width:0; display:grid; justify-items:center; padding:8px; border:0; gap:4px}
-#spiderPair svg {width:100%; max-width:223px}
+#spiderPair button {min-width:0; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; padding:8px; border:0; gap:4px}
+/* These are replay diagrams, not the small icons used on the toolbar. */
+#spiderPair svg {display:block; width:100%; max-width:223px; height:auto; aspect-ratio:240/175}
 #spiderPair b {font:600 16px var(--sans)}
 #spiderPair span {color:var(--deep)}
 dialog {border:1px solid var(--ink); padding:0; width:min(550px,94vw); max-width:94vw; max-height:88dvh; color:inherit}
@@ -1042,7 +1043,7 @@ function draw(effect=''){
    rule=n===4?'Undo a turn or start again.':left===1?'Can you reach '+dark[0]+' with a different three?':'Try another start or play a fourth turn.'
   }
  }
- $('neighbor').textContent='If you pick '+tip+' last, '+msg+' The earlier fires each have to reach a different tip, and neither can reach two dots more than four edges apart.'
+ $('neighbor').textContent='Suppose you pick '+tip+' last. '+msg+' Each earlier fire must reach a different tip. Neither can reach two dots more than four edges apart.'
  $('prompt').textContent=heading;$('rules').textContent=showHint?hint:rule;$('feedback').textContent=msg
  onAction=null
  if(!study&amp;&amp;!busy&amp;&amp;n&gt;=3){
