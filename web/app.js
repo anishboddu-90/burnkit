@@ -47,6 +47,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 const shapes={
+  "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>",
   "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
   "arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
   "edit": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
@@ -161,7 +162,7 @@ function layout(g,key){
   return p.map(([k,y])=>[85+630*k/depth,65+300*y/(row-1)]);
 }
 const graph=$("graph");
-const ink="#252521", red="#bd351e", spread="#fbd3c4", orange="#bb4425";
+const ink="#203954", blue="#105cca", spread="#95e4d9", teal="#00756f";
 let height=430, preferredRadius=18, layoutKey, thumbnails;
 function positionTree(){
   // On narrow screens, give the long diagonal arms more vertical room.
@@ -181,7 +182,7 @@ function positionTree(){
   points.forEach(([x,y],v)=>points.slice(0,v).forEach(([a,b])=>{
     spacing=Math.min(spacing,Math.hypot(x-a,y-b));
   }));
-  preferredRadius=Math.min(narrow?36:window.innerWidth<980?23:19,spacing*.4);
+  preferredRadius=Math.min(narrow?36:window.innerWidth<1120?24:20,spacing*.4);
   graph.style.aspectRatio="800 / "+height;
 }
 function view(){
@@ -212,10 +213,10 @@ function miniature(edges,coords,burnTimes=[],round=0){
   let contents="";
   for(const [u,v] of edges){
     const [x,y]=coords[u],[x2,y2]=coords[v];
-    contents+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(isHot(u)&&isHot(v)?red:"#777772")+'" stroke-width="12"/>';
+    contents+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(isHot(u)&&isHot(v)?teal:"#8c9eb1")+'" stroke-width="12"/>';
   }
   coords.forEach(([x,y],v)=>{
-    contents+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="'+(isHot(v)?red:ink)+'"/>';
+    contents+='<circle cx="'+x+'" cy="'+y+'" r="21" fill="'+(isHot(v)?blue:"#71869d")+'"/>';
   });
   return '<svg aria-hidden="true" class="mini" viewBox="0 0 800 430">'+contents+'</svg>';
 }
@@ -226,16 +227,16 @@ function diagram(interactive){
   for(const [u,v] of g.edges){
     const [x,y]=points[u],[x2,y2]=points[v];
     const hot=times[u]<=t && times[v]<=t;
-    markup+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(hot?red:ink)+'" stroke-width="'+strokeWidth*(hot?1.55:1)+'"/>';
+    markup+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(hot?teal:"#637991")+'" stroke-width="'+strokeWidth*(hot?1.55:1)+'"/>';
   }
   points.forEach(([x,y],v)=>{
     const source=ignited.includes(v),burn=times[v]<=t,current=v===ignited.at(-1),pick=interactive&&manual&&!burn;
-    const fill=source?red:burn?spread:"white",stroke=source?red:burn?orange:ink;
+    const fill=source?blue:burn?spread:"white",stroke=source?blue:burn?teal:ink;
     const title=`Vertex ${v}, ${source?"source in round "+(seq.indexOf(v)+1):burn?"burned in round "+times[v]:"unburned"}`;
     markup+=`<g transform="translate(${x},${y})" data-v="${v}" aria-label="${title}" ${pick?'class="pick" role="button" tabindex="0"':'role="img"'}><title>${title}</title>
-      ${current?`<circle r="${radius*1.21}" fill="white" stroke="${red}" stroke-width="${radius*.075}"/>`:""}
+      ${current?`<circle r="${radius*1.21}" fill="white" stroke="${blue}" stroke-width="${radius*.075}"/>`:""}
       <circle class="disk" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/>
-      ${labels?`<text text-anchor="middle" y=".34em" font-family="Arial, sans-serif" font-size="${radius*.9}" fill="${source?"white":ink}">${v}</text>`:""}</g>`;
+      ${labels?`<text text-anchor="middle" y=".34em" font-family="IBM Plex Sans, Arial, sans-serif" font-weight="600" font-size="${radius*.88}" fill="${source?"white":ink}">${v}</text>`:""}</g>`;
   });
   return markup;
 }
@@ -271,8 +272,8 @@ function render(){
     const choices=g.a.map((_,v)=>v).filter(v=>times[v]>t);
     $("chooseSource").innerHTML=choices.map(v=>option(v,"Vertex "+v)).join("");
   }
-  $("round").textContent=t?"Round "+t+".":manual?"Your turn.":"Start.";
-  $("phase").textContent=complete?"Complete":manual?"Your turn":"";
+  $("round").textContent=manual?(t?"Round "+t:"Your turn"):"Round "+t+" / "+seq.length;
+  $("phase").textContent=complete?"Complete":"";
   $("count").textContent=count+" of "+g.n+" burned";
   $("mapnote").textContent=caption();
   $("scrub").max=seq.length||1;
@@ -291,11 +292,17 @@ function render(){
   $("steps").innerHTML=seq.map((v,i)=>{
     const n=frames[i+1].newly.length;
     return `<button class="step" ${i+1===t?'aria-current="step"':""} data-round="${i+1}" aria-label="Round ${i+1}, source vertex ${v}, ${n} newly burned">
-      <span>${i+1}</span>${miniature(g.edges,thumbnails,times,i+1)}<span><span class="sr-only">Vertex </span>${v}</span><span>+${n}</span></button>`;
-  }).join("")||'<p class="small">Each ignition adds a row here. Step back to try another source.</p>';
+      <span class="round-num"><span class="compact">Round </span>${i+1}</span>${miniature(g.edges,thumbnails,times,i+1)}
+      <span class="vertex-num"><span class="compact">Vertex </span>${v}</span><span class="delta">+${n}</span></button>`;
+  }).join("")||'<p class="small">Choose a source on the tree or use the vertex menu.</p>';
   const active=$("steps").querySelector("[aria-current]");
   if(active){
     $("steps").scrollTop=Math.max(0,active.offsetTop+active.offsetHeight-$("steps").clientHeight);
+    // The ledger scrolls horizontally under the graph on narrow screens.
+    const strip=$("steps");
+    if(active.offsetLeft<strip.scrollLeft)strip.scrollLeft=active.offsetLeft;
+    else if(active.offsetLeft+active.offsetWidth>strip.scrollLeft+strip.clientWidth)
+      strip.scrollLeft=active.offsetLeft+active.offsetWidth-strip.clientWidth;
     if(stepFocus)active.focus({preventScroll:true});
   }
   const lower=Math.ceil(Math.sqrt(g.diam+1));
@@ -303,8 +310,8 @@ function render(){
   const reason=plan.length===1?"A single ignition covers the only vertex.":
     lower===plan.length?`The longest path has ${g.diam+1} vertices. In ${units(lower-1)}, fire can reach at most ${(lower-1)**2} of them.`:
     `A longest path needs ${units(lower)}. An exact search rules out every ${plan.length-1}-round cover of the whole tree.`;
-  const explain=manual?(complete?(t===plan.length?"You matched the minimum.":"This sequence takes "+units(t-plan.length)+" more than the minimum."):"Ignite an unburned vertex in each round. Try to finish in "+units(plan.length)+"."):reason;
-  $("summary").innerHTML=`<h2 aria-label="Burning number ${plan.length}"><i>b</i>(<i>T</i>) = ${plan.length} <span>Minimum rounds</span></h2><p>${explain}</p>`;
+  const explain=manual?(complete?(t===plan.length?"You matched the minimum.":"This sequence takes "+units(t-plan.length)+" more than the minimum."):"Try to burn the whole tree in "+units(plan.length)+"."):reason;
+  $("summary").innerHTML=`<h2 aria-label="Burning number ${plan.length}">Burning number <span>b(T) = ${plan.length}</span></h2><p>${explain}</p>`;
   document.querySelector(".below summary").textContent=manual?"What is the optimal sequence?":"Why is this sequence optimal?";
   const rows=plan.map((v,i)=>{
     const r=plan.length-1-i,hits=g.d[v].flatMap((d,j)=>d<=r?[j]:[]);
@@ -496,7 +503,7 @@ function run(){
   <div id="failureNav"><button id="prevFailure" aria-label="Previous counterexample">Previous</button>
   <span id="failureIndex"></span><button id="nextFailure" aria-label="Next counterexample">Next</button>
   <button id="failureCSV" class="link">Export failures</button><button id="counter" class="dark wide"></button></div>`:
-  "<p>The bound holds for the selected trees. This check covers only the selected trees.</p>"}
+  "<p>Every selected tree satisfies the bound. Larger trees may behave differently.</p>"}
   <div class="bar"><h3>Results by order</h3><button class="link" id="resultsCSV">Download results</button></div>
   ${Array.from(hist).map(([n,[k,total]])=>`<div class="checkrow"><span>n = ${n}</span><i aria-hidden="true"><i style="width:${100*k/total}%"></i></i><span>${fmt(k)} / ${fmt(total)}</span></div>`).join("")}
   <p class="small">Each row shows how many trees of that order satisfy the bound. Red marks failures.</p>
@@ -540,9 +547,9 @@ function spiderExample(){
       return `<button data-tree="${id}" aria-label="Replay arms ${a}, ${b}, ${c}">
         <svg viewBox="0 0 240 175" aria-hidden="true">${spokes.map(([u,v,n])=>{
           const x=i=>120+30*u*i,y=i=>103+30*v*i;
-          return `<path d="M120 103 L${x(n)} ${y(n)}" stroke="#353531" stroke-width="2"/>`+
-            Array.from({length:n},(_,i)=>`<circle cx="${x(i+1)}" cy="${y(i+1)}" r="7" stroke="#282825" fill="${i+1===n?'#fbd3c4':'white'}" stroke-width="2"/>`).join("");
-        }).join("")}<circle cx="120" cy="103" r="8" fill="#242420"/></svg>
+          return `<path d="M120 103 L${x(n)} ${y(n)}" stroke="#637991" stroke-width="2"/>`+
+            Array.from({length:n},(_,i)=>`<circle cx="${x(i+1)}" cy="${y(i+1)}" r="7" stroke="#203954" fill="${i+1===n?'#95e4d9':'white'}" stroke-width="2"/>`).join("");
+        }).join("")}<circle cx="120" cy="103" r="8" fill="#105cca"/></svg>
         <b>(${a}, ${b}, ${c}) · ${item.b} rounds</b><span>Replay #${id} →</span></button>`;
     }).join("")}</div>
     <h3>Why three rounds fail on (3, 3, 3)</h3>
@@ -601,6 +608,12 @@ window.addEventListener("resize",()=>{
   if(oldHeight!==height)resetView();
   draw();
 });
+$("help").onclick=()=>{
+  const rules=$("rules");
+  rules.open=true;
+  rules.querySelector("summary").focus();
+  rules.scrollIntoView({block:"nearest"});
+};
 $("pathLesson").onclick=()=>lesson("paths");
 preset(0,2);filter();updateTest();run();lesson("balls");route();
 $("about").onclick=()=>modal("Methods, credits and references",`
@@ -614,7 +627,7 @@ $("about").onclick=()=>modal("Methods, credits and references",`
 <p>T. S. Tan and W. C. Teh, <cite>Graph Burning: Tight Bounds on the Burning Numbers of Path Forests and Spiders</cite>. <a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1910.04399">arXiv:1910.04399</a></p>
 <h3>Software</h3>
 <p>BurnKit contributors. <cite>BurnKit: Graph burning on trees</cite>, version 1.1.0. <a href="https://doi.org/10.5281/zenodo.25508710">Zenodo</a> · <a href="https://github.com/anishboddu-90/burnkit">Source code</a></p>
-<p>The interface uses selected <a href="https://lucide.dev/">Lucide</a> and Feather icons and the grouping function from <a href="https://d3js.org/d3-array">D3 Array</a>. Their licenses are included in the source.</p>
+<p>The interface uses IBM Plex Sans and IBM Plex Mono under the SIL Open Font License, selected <a href="https://lucide.dev/">Lucide</a> and Feather icons and the grouping function from <a href="https://d3js.org/d3-array">D3 Array</a>. The source includes the font and library licenses.</p>
 <h3>Development and verification</h3>
 <p>AI assisted with the code, tests and explanations. All computations run locally using graph algorithms. For each of the 32,508 atlas entries, a separate search over burned vertex sets checked the minimum. The Lean files cover specific mathematical statements. They do not certify the program or the entire atlas.</p>
 <p class="small">© 2026 BurnKit contributors. Distributed under the MIT License. See LICENSE in the source archive.</p>`);
