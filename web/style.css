@@ -82,7 +82,7 @@ pre {background:var(--light); padding:16px; border-radius:var(--radius)}
 }
 .mast a,footer a {text-decoration:none}
 .brand {font:700 italic 32px/1 var(--book); letter-spacing:-1.3px; color:var(--ink)}
-nav {gap:clamp(20px,2.6vw,40px); align-self:stretch}
+nav {gap:clamp(20px,2.6vw,40px); align-self:stretch; align-items:stretch}
 nav a {display:flex; align-items:center; position:relative; color:var(--muted); white-space:nowrap}
 nav a[aria-current] {color:var(--ink); font-weight:600}
 nav a[aria-current]::after {
@@ -93,6 +93,8 @@ nav a[aria-current]::after {
 .resources svg {width:15px; height:15px}
 .treebar,.bar,.heading,.figure-meta,.tally {justify-content:space-between}
 .treebar,.heading {gap:16px; padding:32px 0 22px; border-bottom:var(--rule)}
+.treebar {display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:6px}
+.rules {grid-column:1/-1; font-size:15px; color:var(--muted)}
 .tree-name {gap:22px}
 .chooser {
   margin:0; position:relative; display:inline-flex; align-items:center; gap:12px; cursor:pointer;
@@ -128,7 +130,7 @@ nav a[aria-current]::after {
 #labels[aria-pressed=false] {color:var(--muted); text-decoration:line-through; position:relative}
 #labels[aria-pressed=false]::after {content:""; position:absolute; height:1px; width:20px; transform:rotate(-45deg); background:currentColor}
 .view-tools {margin-right:-8px}
-.transport {gap:4px; padding:16px 0; margin-inline:-6px}
+.transport {gap:4px; padding:16px 0; margin-left:-6px}
 .transport .icon {width:38px}
 #play {width:41px; height:41px; border:0; border-radius:50%; padding:0; background:var(--ink); color:white}
 #play[aria-label=Play] svg,#play[aria-label=Replay] svg {margin-left:2px}
@@ -176,6 +178,7 @@ nav a[aria-current]::after {
 #phase {color:var(--dark-red)}
 #summary {margin-top:20px}
 #summary h2 {font-size:31px; font-weight:400}
+#summary h2 span {display:inline-block; margin-left:6px; font:14px/1.4 var(--sans); color:var(--muted); letter-spacing:normal; vertical-align:middle}
 #summary p {font:18px/1.42 var(--book); margin-top:6px}
 .notes {border-top:1px solid var(--ink)}
 details {border-bottom:var(--rule)}
@@ -302,6 +305,30 @@ textarea {resize:vertical}
   .tabs button {font-size:14px}
   .prose {padding:0}
   #explain {grid-template-columns:1fr; gap:12px; padding-top:4px}
+  /* Let each result read down the page, with the same data as the wide table. */
+  .tablearea table,.tablearea tbody {display:block}
+  .tablearea thead {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+  #rows tr[data-id] {
+    display:grid; align-items:center; grid-template-columns:19% repeat(4,1fr);
+    border-block-start:var(--rule); padding:5px 0 12px; row-gap:3px;
+  }
+  #rows tr:last-child {border-block-end:var(--rule)}
+  #rows tr[data-id] td {padding:0; border:0}
+  #rows td:first-child {grid-area:1/1/4/2}
+  #rows .tree-id {flex-direction:column; gap:2px; margin-right:10px; font-size:13px}
+  #rows .mini {width:100%; max-width:84px; height:auto}
+  #rows td:nth-child(2) {grid-area:1/2/2/4; font-weight:600}
+  #rows td:nth-child(7) {grid-area:1/4/2/5}
+  #rows td:nth-child(7)::before {content:"b(T) = "; font-style:italic}
+  #rows td:nth-child(8) {grid-area:2/2/3/-1}
+  #rows td:nth-child(8)::before {content:"Sources  "; color:var(--muted)}
+  #rows td:nth-child(9) {grid-area:1/5/2/6}
+  #rows td:nth-child(3)::before {content:"Vertices"}
+  #rows td:nth-child(4)::before {content:"Leaves"}
+  #rows td:nth-child(5)::before {content:"Branches"}
+  #rows td:nth-child(6)::before {content:"Diameter"}
+  #rows td:nth-child(n+3):nth-child(-n+6)::before {display:block; color:var(--muted); font-size:clamp(11px,3.1vw,13px); margin-top:5px}
+  #rows tr[data-id] td:nth-child(7) {font-size:16px}
 }
 @media (max-width:750px) {
   :root {--gutter:clamp(16px,4vw,28px)}
@@ -310,7 +337,7 @@ textarea {resize:vertical}
   .mast nav {grid-column:1/-1; justify-content:space-between; gap:8px}
   nav a,.mast button,.mast .resources a {min-height:44px}
   .treebar .tools {gap:20px}
-  .tree-name {gap:16px}
+  .tree-name {gap:14px; flex-wrap:wrap; row-gap:2px}
   .chooser {font-size:34px; gap:8px}
   #size {font-size:14px}
   .columns {display:block}
@@ -328,7 +355,8 @@ textarea {resize:vertical}
 }
 @media (max-width:600px) {
   nav {font-size:clamp(12px,3.5vw,14px)}
-  .treebar {padding:14px 0 12px; align-items:center; gap:10px}
+  .treebar {padding:14px 0 12px; align-items:center; gap:8px 10px}
+  .rules {font-size:14px; line-height:1.4; text-wrap:balance}
   .tree-name {display:block; min-width:0}
   .treebar .tools {gap:16px}
   .treebar .tools button {font-size:14px; gap:5px}
@@ -347,7 +375,7 @@ textarea {resize:vertical}
   .view-tools {margin-right:-8px}
   #labels {margin-right:0}
   .figure-meta {padding:0; flex-wrap:wrap; gap:0 8px}
-  .transport {gap:0; margin-inline:-8px; padding:9px 0}
+  .transport {gap:0; margin-left:-8px; padding:9px 0}
   .transport .icon {width:38px}
   #play {width:38px; height:38px}
   .slider {margin-inline:12px 8px}
@@ -356,7 +384,7 @@ textarea {resize:vertical}
   .tally {padding-inline:5px}
   .switch {gap:28px}
   .switch button {min-height:44px}
-  .steps {max-height:245px}
+  #steps {max-height:245px}
   .ledger {min-height:0}
   .tabs {gap:0 18px}
   .tabs button {min-height:44px}
@@ -386,6 +414,8 @@ textarea {resize:vertical}
   .treebar .tools {gap:12px}
   .treebar .tools button {text-decoration:underline; text-underline-offset:4px; text-decoration-color:#aaa}
   .chooser {font-size:28px}
+  #rows tr[data-id] {grid-template-columns:19% 19% 17% 23% 22%}
+  #rows .tree-id {margin-right:6px; font-size:12px}
 }
 @media (max-width:365px) {
   .treebar .tools {gap:7px}

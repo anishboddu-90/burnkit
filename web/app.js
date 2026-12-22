@@ -170,9 +170,11 @@ function positionTree(){
   points=thumbnails;
   if(height===704){
     points=thumbnails.map(([x,y],v)=>{
-      if(v<5)return [200+100*v,352];
+      if(v<5)return [224+88*v,352];
       const dir=x<400?-1:1, level=(y-215)/50;
-      return [400+dir*(200+(level?Math.abs(level)*51:(Math.abs(x-400)-144)*.9)),352+level*95];
+      // Keep the outermost centres 56 units from the edge, including room for the ignition ring.
+      const offset=level?Math.abs(level)*51:(Math.abs(x-400)-144)*84/95;
+      return [400+dir*(176+offset),352+level*95];
     });
   }
   let spacing=100;
@@ -299,10 +301,10 @@ function render(){
   const lower=Math.ceil(Math.sqrt(g.diam+1));
   const units=(n,noun="round")=>n+" "+noun+(n===1?"":"s");
   const reason=plan.length===1?"A single ignition covers the only vertex.":
-    lower===plan.length?`A longest path has ${g.diam+1} vertices. In ${units(lower-1)}, at most ${(lower-1)**2} of them can burn.`:
+    lower===plan.length?`The longest path has ${g.diam+1} vertices. In ${units(lower-1)}, fire can reach at most ${(lower-1)**2} of them.`:
     `A longest path needs ${units(lower)}. An exact search rules out every ${plan.length-1}-round cover of the whole tree.`;
   const explain=manual?(complete?(t===plan.length?"You matched the minimum.":"This sequence takes "+units(t-plan.length)+" more than the minimum."):"Ignite an unburned vertex in each round. Try to finish in "+units(plan.length)+"."):reason;
-  $("summary").innerHTML=`<h2 aria-label="Burning number ${plan.length}"><i>b</i>(<i>T</i>) = ${plan.length}</h2><p>${explain}</p>`;
+  $("summary").innerHTML=`<h2 aria-label="Burning number ${plan.length}"><i>b</i>(<i>T</i>) = ${plan.length} <span>Minimum rounds</span></h2><p>${explain}</p>`;
   document.querySelector(".below summary").textContent=manual?"What is the optimal sequence?":"Why is this sequence optimal?";
   const rows=plan.map((v,i)=>{
     const r=plan.length-1-i,hits=g.d[v].flatMap((d,j)=>d<=r?[j]:[]);
