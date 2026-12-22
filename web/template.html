@@ -26,63 +26,128 @@ SOFTWARE.
 -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Step through graph burning, test bounds against 32,508 trees and explore proofs. All computation runs on your device.">
-<title>BurnKit · Graph burning laboratory</title>
+<title>BurnKit | Graph burning on trees</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 26L16 16L27 26M16 16V5' fill='none' stroke='%23191919' stroke-width='2.6'/%3E%3Cpath d='M5 26h.1M27 26h.1M16 5h.1' stroke='%23191919' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c83e21'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
 </head>
 <body>
-<header><div class="wrap top">
-<a class="brand" href="#simulator"><svg width="40" height="36" viewBox="0 0 40 36" aria-hidden="true"><path d="M5 26L19 16 32 26M19 16L26 5" fill="none" stroke="currentColor" stroke-width="2.1"/><g fill="white" stroke="currentColor" stroke-width="2"><circle cx="5" cy="26" r="3.6"/><circle cx="32" cy="26" r="3.6"/><circle cx="26" cy="5" r="3.6"/></g><circle cx="19" cy="16" r="8.5" stroke="#c6411a" fill="none" opacity=".45"/><circle cx="19" cy="16" r="5.7" fill="#d4461b"/></svg>BurnKit</a>
-<nav aria-label="Workspace"><a href="#simulator">Simulator</a><a href="#atlas">Tree atlas</a><a href="#test">Test a bound</a><a href="#proofs">Proofs</a></nav>
-<button class="plain" id="package" data-i="terminal">Python <span class="version">1.1.0</span></button>
-</div></header>
+<header class="wrap mast">
+  <a class="brand" href="#simulator">BurnKit</a>
+  <nav aria-label="BurnKit">
+    <a href="#simulator">Simulator</a>
+    <a href="#atlas">Tree atlas</a>
+    <a href="#test">Test a bound</a>
+    <a href="#proofs">Proofs</a>
+  </nav>
+  <div class="resources">
+    <button class="plain" id="package">Python</button>
+    <a href="https://github.com/anishboddu-90/burnkit" data-i="arrow-up-right">GitHub</a>
+  </div>
+</header>
 <main class="wrap">
-<section id="simulator">
-<div class="heading"><div><h1>Graph burning on trees</h1><p>In each round, choose one unburned vertex. Fire also spreads one edge from every vertex already burning.</p></div>
-<div class="tools"><button data-i="edit" id="edit">Edit tree</button><button data-i="download" id="export">Export</button></div></div>
-<div class="workspace">
-<article class="panel board">
-<div class="bar"><div class="inline"><span id="treeicon"></span><select id="preset" aria-label="Tree"></select></div><div class="inline small"><span id="size"></span><span class="divider"></span><button id="labels" class="icon" data-i="label" title="Toggle vertex labels" aria-label="Toggle vertex labels" aria-pressed="true"></button><button id="fit" class="icon" data-i="fit" title="Reset view" aria-label="Reset view"></button></div></div>
-<div id="canvas">
-<div class="mapkey"><span><i class="dot orange"></i>Source</span><span><i class="dot peach"></i>Spread</span><span><i class="dot white"></i>Unburned</span></div>
-<svg id="graph" role="group" aria-label="Tree with numbered vertices" viewBox="0 0 800 430"></svg>
-<div class="zoom"><button id="minus" class="icon" aria-label="Zoom out" data-i="minus"></button><button id="plus" class="icon" aria-label="Zoom in" data-i="plus"></button></div>
-<div id="mapnote"></div>
-</div>
-<div class="transport"><button class="icon" id="restart" aria-label="Restart" data-i="reset" title="Restart"></button><button class="icon" id="prev" aria-label="Previous round" data-i="back" title="Previous round"></button><button class="dark round" id="play" aria-label="Play" title="Play"></button><button class="icon" id="next" aria-label="Next round" data-i="next" title="Next round"></button>
-<input aria-label="Round" type="range" id="scrub" min="0" value="2">
-<span id="clock"></span><select aria-label="Speed" id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
-</article>
-<aside class="panel side">
-<div class="switch"><button id="auto" aria-pressed="true">Optimal</button><button id="manual">Manual</button></div>
-<div id="picker" hidden><label>Next source<select id="chooseSource" aria-label="Next source"></select></label><button class="dark" id="ignite">Ignite</button></div>
-<div class="readout"><div class="inline"><h2 id="round"></h2><span id="phase" class="badge"></span></div><div class="track"><div></div></div><div class="inline small"><span id="count"></span><b id="percent"></b></div></div>
-<div class="plan"><div class="inline"><h3 id="seqtitle">Ignition sequence</h3><span class="small" id="hint">Newly burned</span></div><div id="steps"></div></div>
-<div id="summary" aria-live="polite"></div>
-</aside></div>
-<details class="panel below"><summary>Lower bound and optimal cover</summary><div id="explain"></div></details>
+<section id="simulator" aria-labelledby="simTitle">
+  <h1 class="sr-only" id="simTitle">Graph burning on trees</h1>
+  <div class="treebar">
+    <div class="tree-name">
+      <label class="chooser">
+        <span aria-hidden="true" id="treeName"></span>
+        <span data-i="chevron-down" aria-hidden="true"></span>
+        <select id="preset" aria-label="Tree"></select>
+      </label>
+      <span id="size"></span>
+    </div>
+    <div class="tools">
+      <button data-i="edit" id="edit" class="plain">Edit tree</button>
+      <button data-i="download" id="export" class="plain">Export</button>
+    </div>
+  </div>
+  <div class="workspace">
+    <div class="board">
+      <div id="canvas">
+        <svg id="graph" role="group" aria-label="Tree with numbered vertices" viewBox="0 0 800 430"></svg>
+      </div>
+      <div class="figure-meta">
+        <div class="key">
+          <span><i class="source"></i>Source</span>
+          <span><i class="spread"></i>Spread</span>
+          <span><i></i>Unburned</span>
+        </div>
+        <div class="view-tools">
+          <button id="labels" class="icon" data-i="label" title="Toggle vertex labels" aria-label="Toggle vertex labels" aria-pressed="true"></button>
+          <button id="minus" class="icon" aria-label="Zoom out" title="Zoom out" data-i="minus"></button>
+          <button id="plus" class="icon" aria-label="Zoom in" title="Zoom in" data-i="plus"></button>
+          <button id="fit" class="icon" data-i="fit" title="Reset view" aria-label="Reset view"></button>
+        </div>
+      </div>
+      <div class="transport" aria-label="Playback" role="group">
+        <button class="icon" id="restart" aria-label="Restart" data-i="reset" title="Restart"></button>
+        <button class="icon" id="prev" aria-label="Previous round" data-i="back" title="Previous round"></button>
+        <button id="play" aria-label="Play" title="Play"></button>
+        <button class="icon" id="next" aria-label="Next round" data-i="next" title="Next round"></button>
+        <div class="slider">
+          <div class="scale" aria-hidden="true"><span id="progress"></span><span id="ticks"></span></div>
+          <input aria-label="Round" type="range" id="scrub" min="0" value="2">
+        </div>
+        <select aria-label="Speed" id="speed" title="Playback speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+        </select>
+      </div>
+      <p class="caption" aria-live="polite" aria-atomic="true"><strong id="round"></strong> <span id="mapnote"></span></p>
+    </div>
+    <aside class="side" aria-label="Ignition sequence">
+      <div class="ledger">
+        <div class="switch" role="group" aria-label="Source selection">
+          <button id="auto" aria-pressed="true">Optimal sequence</button>
+          <button id="manual" aria-pressed="false">Manual</button>
+        </div>
+        <div id="picker" hidden>
+          <label><span class="sr-only">Next source</span><select id="chooseSource" aria-label="Next source"></select></label>
+          <button class="dark" id="ignite">Ignite</button>
+        </div>
+        <div class="colheads" aria-hidden="true"><span>Round</span><span></span><span>Source</span><span>New</span></div>
+        <div id="steps"></div>
+        <div class="tally"><span id="count"></span><span id="phase"></span></div>
+      </div>
+      <div id="summary" aria-live="polite"></div>
+    </aside>
+  </div>
+  <div class="notes">
+    <details class="below"><summary>Why is this sequence optimal?</summary><div id="explain"></div></details>
+    <details><summary>How does graph burning work?</summary>
+      <div class="reading">
+        <p>In each round, ignite one vertex that was unburned at the start of the round. At the same time, fire spreads one edge from every vertex that was already burning. The new source first spreads in the next round.</p>
+        <p>The <em>burning number</em> of a tree is the fewest rounds needed to burn all its vertices. Choose <strong>Manual</strong> to try your own sequence. Select a vertex on the tree, or choose its number and press <strong>Ignite</strong>. Step back to change a choice.</p>
+        <p>To see why adding just one vertex can cost another round, compare the <a href="#proofs" id="pathLesson">paths on nine and ten vertices</a>.</p>
+      </div>
+    </details>
+  </div>
 </section>
 <section id="atlas" hidden>
-<div class="heading"><div><h1>Tree atlas</h1><p>One representative of every unlabelled tree on 1 to 16 vertices. Select a row to replay an optimal sequence.</p></div><button id="csv" data-i="download">Export CSV</button></div>
-<div class="panel filters" id="filters"></div>
-<div class="panel tablearea"><div class="bar"><b id="match"></b><div id="dist"></div></div><div class="scroll"><table><thead><tr><th>Tree</th><th>Family</th><th>Vertices</th><th>Leaves</th><th>Branches</th><th>Diameter</th><th>b(T)</th><th>Sources</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="bar"><span id="page"></span><div class="tools"><button id="earlier">Previous</button><button id="later">Next</button></div></div></div>
+<div class="heading"><div><h1>Tree atlas</h1><p>All 32,508 unlabelled trees on 1 to 16 vertices. Select a tree to replay a shortest sequence.</p></div><button id="csv" data-i="download">Export CSV</button></div>
+<div class="filters" id="filters"></div>
+<div class="tablearea"><div class="bar matches"><b id="match" aria-live="polite"></b><div id="dist"></div></div><div class="scroll" role="region" tabindex="0" aria-label="Tree atlas results"><table><thead><tr><th>Tree</th><th>Family</th><th>Vertices</th><th>Leaves</th><th>Branches</th><th>Diameter</th><th>b(T)</th><th>Sources</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="bar"><span id="page"></span><div class="tools"><button id="earlier">Previous</button><button id="later">Next</button></div></div></div>
 <p class="footnote">Diameter counts edges. Families are grouped by the number of vertices of degree ≥ 3. Paths include the singleton, which has zero leaves. IDs match the SQLite database.</p></section>
 <section id="test" hidden>
-<div class="heading"><div><h1>Test a bound</h1><p>Compare a formula with the exact burning number of each tree in a finite family.</p></div></div>
-<div class="columns"><div class="panel pad"><h2>Proposed relation</h2>
+<div class="heading"><div><h1>Test a bound</h1><p>Check an inequality against the exact burning numbers in the atlas.</p></div></div>
+<div class="columns"><div class="pad"><h2>Proposed bound</h2>
 <label>Right-hand side<select id="formula"><option value="root">⌈√n⌉</option><option value="floor">⌊√n⌋</option><option value="diam">⌈√(d + 1)⌉</option><option value="radius">⌈d / 2⌉ + 1</option><option value="leaf">⌈√(n − ℓ + 2)⌉</option><option value="fixed">Constant</option></select></label>
 <div class="pair"><label>Relation<select id="op"><option>≤</option><option>=</option><option>≥</option></select></label><label>Integer offset<input type="number" min="-30" max="30" step="1" value="0" id="offset"></label></div>
-<hr><div class="pair"><label>Min. order<select id="low"></select></label><label>Max. order<select id="high"></select></label></div>
+<hr><div class="pair"><label>Min. vertices<select id="low"></select></label><label>Max. vertices<select id="high"></select></label></div>
 <label>Family<select id="family"></select></label>
 <div id="equation"></div>
 <button class="dark wide" id="run" data-i="play">Run test</button>
 <p class="small">n counts vertices, d is the diameter in edges and ℓ counts leaves. The Python package also accepts custom predicates.</p></div>
-<div class="panel pad" id="results" aria-live="polite"></div></div></section>
+<div class="pad" id="results" aria-live="polite"></div></div></section>
 <section id="proofs" hidden>
-<div class="heading"><div><h1>Proofs and examples</h1><p>Follow a proof on a small tree, then replay the sequence that gives the upper bound.</p></div></div>
-<div class="columns proofcols"><aside class="panel tabs"><button data-proof="balls">Ball covers</button><button data-proof="paths">Paths and square numbers</button><button data-proof="spiders">Three arms, ten vertices</button><button data-proof="contract">Edge contraction</button></aside><article class="panel pad prose" id="lesson"></article></div></section>
+<div class="heading"><div><h1>Proofs and examples</h1><p>Read the argument, then try the examples in the simulator.</p></div></div>
+<div class="columns proofcols"><aside class="tabs"><button data-proof="balls">Ball covers</button><button data-proof="paths">Paths and square numbers</button><button data-proof="spiders">Three arms, ten vertices</button><button data-proof="contract">Edge contraction</button></aside><article class="pad prose" id="lesson"></article></div></section>
 </main>
-<footer class="wrap"><span>BurnKit 1.1.0 · MIT</span><button class="plain" id="about">Methods, credits and references</button></footer>
-<dialog id="modal"><div class="bar"><h2 id="mTitle"></h2><button class="icon" id="close" data-i="close" aria-label="Close"></button></div><div id="mBody" class="pad"></div></dialog>
+<footer class="wrap">
+  <a href="https://github.com/anishboddu-90/burnkit/releases/tag/v1.1.0">BurnKit 1.1.0</a>
+  <a href="https://doi.org/10.5281/zenodo.25508710">Cite BurnKit</a>
+  <button class="plain" id="about">Methods, credits and references</button>
+</footer>
+<dialog id="modal" aria-labelledby="mTitle"><div class="bar"><h2 id="mTitle"></h2><button class="icon" id="close" data-i="close" aria-label="Close"></button></div><div id="mBody" class="pad"></div></dialog>
 <script>
 (()=>{
 "use strict";
