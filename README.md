@@ -1,6 +1,6 @@
 # BurnKit
 
-[Open the simulator](https://anishboddu-90.github.io/burnkit/) · [Download BurnKit 1.1.0](https://github.com/anishboddu-90/burnkit/releases/download/v1.1.0/BurnKit-1.1.0.zip) · [Release notes](https://github.com/anishboddu-90/burnkit/releases/tag/v1.1.0)
+[Open the simulator](https://anishboddu-90.github.io/burnkit/) · [Download BurnKit 1.1.0](https://github.com/anishboddu-90/burnkit/releases/download/v1.1.0/BurnKit-1.1.0.zip) · [Release notes](https://github.com/anishboddu-90/burnkit/releases/tag/v1.1.0) · [Cite this version](https://doi.org/10.5281/zenodo.25508710)
 
 How many rounds does it take to burn a tree? BurnKit finds a shortest sequence of ignitions. You can replay it one round at a time, try your own choices and check the resulting cover.
 
