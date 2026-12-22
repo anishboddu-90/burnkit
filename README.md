@@ -4,6 +4,15 @@
 
 How many rounds does it take to burn a tree? BurnKit finds a shortest sequence of ignitions. You can replay it one round at a time, try your own choices and check the resulting cover.
 
+[**Play Move 9**](https://anishboddu-90.github.io/burnkit/#move9) — Can you light ten dots in three turns? When you do, move dot 9 and replay your picks.
+
+<details>
+<summary>Watch a 10-second replay (spoils one solution)</summary>
+
+![Picks 0, 8 and 5 light all ten dots. Moving dot 9 from 8 to 2 leaves it dark on the replay.](web/move9.gif)
+
+</details>
+
 ## Start with a path
 
 Open **BurnKit.html** in a browser. All the calculations run on your device. In **Proofs → Paths and square numbers**, open the nine-vertex path. Click Restart, then Next three times. The three fires at vertices 2, 6 and 8 reach blocks of five, three and one vertices by the end.
