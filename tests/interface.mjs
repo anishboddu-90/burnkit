@@ -17,9 +17,12 @@ let tick=null;
 const attach=Function("trees","window","document","location","setInterval","clearInterval",
   src("web/engine.js")+"\n"+src("web/app.js")+
   '\nconst downloads=[];save=(name,content)=>downloads.push([name,content]);return {route,layout,build,downloads};');
-const location={hash:""};
+const location={hash:"",protocol:"file:"};
 const ui=attach(records,window,document,location,cb=>{tick=cb;return 1},()=>{tick=null});
 const downloads=ui.downloads;
+assert.equal($("move9").hidden,true);
+assert.equal($("move9Frame").hasAttribute("srcdoc"),false);
+assert.equal(document.querySelector('nav a[href="#move9"]').getAttribute('aria-label'),"Play Move 9");
 assert.equal($("count").textContent,"6 of 21 burned");
 assert.equal($("match").textContent,"32,508 trees");
 assert.match($("results").textContent,/32,508 of 32,508/);
@@ -87,6 +90,27 @@ for(const [n,edges] of records){
   const pts=ui.layout(ui.build(n,edges),-1);
   assert.ok(pts.flat().every(Number.isFinite));assert.equal(new Set(pts.map(String)).size,n);
 }
+// The two challenge links must survive a reload, even after the filters changed.
+select("f-d",3);select("f-b",4);
+location.hash="#atlas/11-spiders";ui.route();
+assert.equal($("atlas").hidden,false);
+assert.equal($("match").textContent,"8 trees");
+assert.deepEqual(["n","family","leaves","b","d"].map(k=>$("f-"+k).value),["11","spider","3","",""]);
+assert.equal(document.querySelector("nav [aria-current]").hash,"#atlas");
+select("f-b",3);
+assert.deepEqual([...$("rows").querySelectorAll("tr")].map(r=>r.dataset.id),["238","259"]);
+assert.notEqual(location.hash,"#atlas/11-spiders");
+location.hash="#atlas/11-spiders";ui.route();click("resetfilters");
+assert.equal($("match").textContent,"32,508 trees");
+assert.notEqual(location.hash,"#atlas/11-spiders");
+location.hash="#proofs/spiders";ui.route();
+assert.equal($("proofs").hidden,false);
+assert.equal(document.querySelector("nav [aria-current]").hash,"#proofs");
+assert.equal($("lesson").querySelectorAll("tbody tr").length,7);
+assert.ok($("lesson").querySelector('a[href="#atlas/11-spiders"]'));
+document.querySelector('[data-proof="paths"]').click();
+assert.notEqual(location.hash,"#proofs/spiders");
+assert.ok($("demo").querySelector("button"));
 const offline=src("BurnKit.html");
 assert.equal(offline.split("<script>").length,2);
 const script=offline.split("<script>")[1].split("</script>")[0];
@@ -97,5 +121,20 @@ runBundle(window,document,location,()=>1,()=>{});
 assert.equal($("count").textContent,"6 of 21 burned");
 click("next");assert.equal($("count").textContent,"15 of 21 burned");
 assert.match($("results").textContent,/32,508 of 32,508/);
+for(const [protocol,hash,expected] of [["file:","#move9","move9"],["https:","#move9","move9"],["http:","#proofs/spiders","proofs"],["https:","#atlas/11-spiders","atlas"],["https:","","simulator"]]){
+  document.body.innerHTML=offline.split("<body>")[1].split("<script>")[0];
+  runBundle(window,document,{hash,protocol},()=>1,()=>{});
+  if(expected==="move9"){
+    const frame=$("move9Frame");
+    assert.equal(frame.getAttribute("srcdoc"),src("web/move9.html"));
+    assert.equal(document.querySelector("nav [aria-current]").hash,"#move9");
+    assert.equal(document.title,"Move 9 | BurnKit");
+  }else assert.equal($("move9Frame").hasAttribute("srcdoc"),false);
+  assert.equal($(expected).hidden,false);
+  if(expected==="proofs")assert.match($("lesson").textContent,/equal arms/);
+  if(expected==="atlas")assert.equal($("match").textContent,"8 trees");
+  if(expected==="simulator")assert.equal($("count").textContent,"6 of 21 burned");
+}
+console.log("Move 9 links, atlas filters and standalone behavior passed.");
 console.log("UI source tests passed for playback, manual mode, presets, edit, export, filters, counterexamples, lessons and all tree layouts.");
 await window.happyDOM.close();
